@@ -111,8 +111,9 @@ h1{font-size:26px;margin:6px 0 2px;color:var(--gold)}
     </div>
     <div class="opts">
       <label><span id="lVoice">ശബ്ദം</span><select id="voice"></select></label>
+      <label><span id="lStyle">ശൈലി</span><select id="style"><option value="sweet" selected>Sweet storyteller · മധുരം</option><option value="plain">Plain · സാധാരണ</option></select></label>
       <label><span id="lSpeed">വേഗത</span><select id="speed">
-        <option value="0.6">0.6×</option><option value="0.75" selected>0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option></select></label>
+        <option value="0.7">0.7×</option><option value="0.8" selected>0.8×</option><option value="0.9">0.9×</option><option value="1">1×</option></select></label>
       <label><span id="lTimer">സ്ലീപ് ടൈമർ</span><select id="timer">
         <option value="0">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
     </div>
@@ -231,10 +232,10 @@ const STORIES=[
  "Listening and listening, his eyes closed. Kunjan slept."]}
 ];
 const UI={
- ml:{title:"ഉറക്കക്കഥകൾ",sub:"ഒരു കഥ തിരഞ്ഞെടുക്കൂ, ഞാൻ വായിച്ചു തരാം",back:"കഥകൾ",voice:"ശബ്ദം",speed:"വേഗത",timer:"സ്ലീപ് ടൈമർ",end:"ശുഭരാത്രി, കുഞ്ഞേ 🌙",lines:"വരികൾ",
-  note:"ശബ്ദം നിങ്ങളുടെ ഫോണിലെ/ബ്രൗസറിലെ text-to-speech ആണ്. വായിക്കുന്ന വരിയിൽ തൊട്ടാൽ അവിടെ നിന്ന് തുടങ്ങും.",
+ ml:{title:"ഉറക്കക്കഥകൾ",sub:"ഒരു കഥ തിരഞ്ഞെടുക്കൂ, ഞാൻ വായിച്ചു തരാം",back:"കഥകൾ",voice:"ശബ്ദം",style:"ശൈലി",speed:"വേഗത",timer:"സ്ലീപ് ടൈമർ",end:"ശുഭരാത്രി, കുഞ്ഞേ 🌙",lines:"വരികൾ",
+  note:"ശബ്ദം നിങ്ങളുടെ ഫോണിലെ/ബ്രൗസറിലെ text-to-speech ആണ്. വായിക്കുന്ന വരിയിൽ തൊട്ടാൽ അവിടെ നിന്ന് തുടങ്ങും. മികച്ച ശബ്ദത്തിന്: ഫോണിൽ Google TTS മലയാളം, PC-യിൽ Microsoft Edge (അതിൽ Natural മലയാളം ശബ്ദങ്ങൾ ഉണ്ടെന്നാണ് എൻ്റെ അറിവ്).",
   nomv:"ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദം കണ്ടില്ല. ഫോണിൽ Settings → Text-to-speech → Google ൽ മലയാളം ഡൗൺലോഡ് ചെയ്യുക.",auto:"ഓട്ടോ",sleep:"ടൈമർ കഴിഞ്ഞു, ശുഭരാത്രി 🌙"},
- en:{title:"Bedtime Stories",sub:"Pick a story and I will read it to you",back:"Stories",voice:"Voice",speed:"Speed",timer:"Sleep timer",end:"Goodnight, little one 🌙",lines:"lines",
+ en:{title:"Bedtime Stories",sub:"Pick a story and I will read it to you",back:"Stories",voice:"Voice",style:"Style",speed:"Speed",timer:"Sleep timer",end:"Goodnight, little one 🌙",lines:"lines",
   note:"The voice is your device's built-in text-to-speech. Tap any line to start reading from there.",
   nomv:"No English voice found on this device.",auto:"Auto",sleep:"Timer finished. Goodnight 🌙"}
 };
@@ -268,7 +269,7 @@ function refreshRec(){
   $("rStatus").textContent=S.rec?(u.done+" ("+fmt(S.rec.dur)+")"):u.none;
   if(!live)$("rTime").textContent=S.rec?fmt(S.rec.dur):"0:00";
   const own=!!S.rec;
-  $("voice").parentElement.style.display=own?"none":"";
+  $("voice").parentElement.style.display=own?"none":"";$("style").parentElement.style.display=own?"none":"";
   $("speed").parentElement.style.display=own?"none":"";
 }
 async function toggleRec(){
@@ -334,7 +335,7 @@ function setLang(l){
   S.lang=l;const u=UI[l];
   $("bML").classList.toggle("on",l==="ml");$("bEN").classList.toggle("on",l==="en");
   $("hTitle").textContent=u.title;$("hSub").textContent=u.sub;$("backT").textContent=u.back;
-  $("lVoice").textContent=u.voice;$("lSpeed").textContent=u.speed;$("lTimer").textContent=u.timer;
+  $("lVoice").textContent=u.voice;$("lStyle").textContent=u.style;$("lSpeed").textContent=u.speed;$("lTimer").textContent=u.timer;
   document.documentElement.lang=l;
   renderList();fillVoices();renderNote();
 }
@@ -353,7 +354,16 @@ function renderNote(){
   else if(S.lang==="ml"&&!v.length){h+="<br><br>"+UI.ml.nomv;n.className="note warn"}
   n.innerHTML=h;
 }
-function voicesFor(l){return S.voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l))}
+function vscore(v){
+  const n=v.name.toLowerCase();let c=0;
+  if(/natural|neural|online/.test(n))c+=10;
+  if(/sobhana|shobhana|jenny|aria|samantha|zira|female/.test(n))c+=5;
+  if(/google/.test(n))c+=3;
+  if(/midhun|guy|david|mark|\bmale\b/.test(n)&&!/female/.test(n))c-=4;
+  if(v.localService===false)c+=1;
+  return c;
+}
+function voicesFor(l){return S.voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l)).sort((a,b)=>vscore(b)-vscore(a))}
 function loadVoices(){if(!synth)return;S.voices=synth.getVoices();fillVoices();renderNote()}
 function fillVoices(){
   const sel=$("voice");sel.innerHTML="";const vs=voicesFor(S.lang);
@@ -392,19 +402,40 @@ function mark(){
 function setPlayIcon(){$("play").textContent=S.playing?"⏸":"▶"}
 
 // phone voice fallback (when the story is not recorded)
+const PAUSE={",":300,";":350,":":400,".":750,"!":700,"?":750,"…":900};
+function split(t){return (t.match(/[^,.:;!?…]+[,.:;!?…]*/g)||[t]).map(x=>x.trim()).filter(Boolean).map(x=>({t:x,e:x.slice(-1)}))}
 function say(i){
   const lines=STORIES[S.story][S.lang];
   if(i>=lines.length){S.playing=false;S.line=0;setPlayIcon();mark();$("rEnd").classList.remove("hide");return}
   S.line=i;mark();
   const my=S.token;
   if(!synth){S.playing=false;setPlayIcon();mark();return}
-  const u=new SpeechSynthesisUtterance(lines[i]);
-  u.lang=S.lang==="ml"?"ml-IN":"en-US";
-  const v=getVoice();if(v){u.voice=v;u.lang=v.lang}
-  u.rate=parseFloat($("speed").value);u.pitch=1;
-  u.onend=()=>{if(my===S.token&&S.playing)setTimeout(()=>{if(my===S.token&&S.playing)say(i+1)},900)};
-  u.onerror=e=>{if(my===S.token&&e.error!=="interrupted"&&e.error!=="canceled"){S.playing=false;setPlayIcon();mark()}};
-  synth.speak(u);
+  const sweet=$("style").value==="sweet";
+  const segs=sweet?split(lines[i]):[{t:lines[i],e:"."}];
+  const n=lines.length,prog=n>1?i/(n-1):0;
+  const v=getVoice(),base=parseFloat($("speed").value);
+  let j=0;
+  const nextSeg=()=>{
+    if(my!==S.token||!S.playing)return;
+    const seg=segs[j++];
+    const u=new SpeechSynthesisUtterance(seg.t);
+    u.lang=S.lang==="ml"?"ml-IN":"en-US";
+    if(v){u.voice=v;u.lang=v.lang}
+    if(sweet){
+      u.rate=Math.max(0.5,base*(1-0.2*prog));
+      u.pitch=Math.min(2,Math.max(0.1,1.15-0.12*prog+(seg.e==="?"?0.12:0)+(seg.e==="!"?0.08:0)));
+      u.volume=1-0.3*Math.max(0,(prog-0.7)/0.3);
+    }else{u.rate=base;u.pitch=1}
+    u.onend=()=>{
+      if(my!==S.token||!S.playing)return;
+      const last=j>=segs.length;
+      const gap=sweet?(PAUSE[seg.e]||250)+(last?450:0):900;
+      setTimeout(()=>{if(my===S.token&&S.playing)(last?say(i+1):nextSeg())},gap);
+    };
+    u.onerror=e=>{if(my===S.token&&e.error!=="interrupted"&&e.error!=="canceled"){S.playing=false;setPlayIcon();mark()}};
+    synth.speak(u);
+  };
+  nextSeg();
 }
 function start(){
   if(S.story===null)return;
@@ -435,6 +466,7 @@ $("next").onclick=()=>go(1);
 $("back").onclick=()=>{stop();$("reader").classList.add("hide");$("bar").classList.add("hide");$("home").classList.remove("hide")};
 $("voice").onchange=e=>{S.pick[S.lang]=e.target.value;if(S.playing)start()};
 $("speed").onchange=()=>{if(S.playing)start()};
+$("style").onchange=()=>{if(S.playing)start()};
 $("timer").onchange=e=>{
   clearTimeout(S.tm);const m=parseInt(e.target.value,10);
   if(m>0)S.tm=setTimeout(()=>{pause();$("rEnd").textContent=UI[S.lang].sleep;$("rEnd").classList.remove("hide");$("timer").value="0"},m*60000);
