@@ -56,18 +56,18 @@ h1{font-size:26px;margin:6px 0 2px;color:var(--gold)}
 </style>
 
 <style>
-.recbar{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
-.recbar button{padding:9px 14px;border-radius:999px;border:1px solid #ffffff44;background:var(--card);font-size:15px}
+.recbar{display:flex;justify-content:center;margin:0 0 12px}
+.recbar button{padding:10px 16px;border-radius:999px;border:1px solid #ffffff44;background:var(--card);font-size:15px}
 .recbar button.on{background:#e5484d;border-color:#e5484d}
-.rhint{display:none;text-align:center;color:var(--mute);font-size:14px;line-height:1.6;margin:0 0 12px}
-.row{display:block}
-.rc{display:none;gap:8px;justify-content:flex-end;margin:2px 4px 8px}
-#rText.recmode .rc{display:flex}
-#rText.recmode+.x{}
-.rc button{min-width:46px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:var(--card);font-size:17px}
-.rc .rbtn.live{background:#e5484d;border-color:#e5484d;animation:pulse 1s infinite}
+.recpanel{background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:14px;margin:0 0 14px;text-align:center}
+.rhint{color:var(--mute);font-size:14px;line-height:1.7;margin:0 0 10px}
+.rtime{font-size:34px;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.rbtns{display:flex;gap:10px;justify-content:center;align-items:center}
+.rbig{padding:14px 22px;border-radius:999px;border:0;background:#e5484d;color:#fff;font-size:18px}
+.rbig.live{animation:pulse 1s infinite}
+.rsmall{width:50px;height:50px;border-radius:50%;border:1px solid #ffffff33;background:var(--card);font-size:20px}
+.rstatus{margin-top:10px;font-size:14px;color:var(--mute)}
 @keyframes pulse{50%{opacity:.6}}
-.text p.has::after{content:" 🎙";font-size:14px;opacity:.7}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);max-width:90%;background:#000c;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.6;display:none;z-index:9}
 </style>
 <div id="toast"></div>
@@ -90,8 +90,13 @@ h1{font-size:26px;margin:6px 0 2px;color:var(--gold)}
     <button class="back" id="back">← <span id="backT">കഥകൾ</span></button>
     <div class="big" id="rEm"></div>
     <h2 class="title" id="rTitle"></h2>
-    <div class="recbar"><button id="recMode">🎙 <span id="recModeT"></span></button><span id="recCount"></span></div>
-    <div class="rhint" id="recHint"></div>
+    <div class="recbar"><button id="recMode">🎙 <span id="recModeT"></span></button></div>
+    <div class="recpanel hide" id="recPanel">
+      <div class="rhint" id="recHint"></div>
+      <div class="rtime" id="rTime">0:00</div>
+      <div class="rbtns"><button id="rStart" class="rbig"></button><button id="rDel" class="rsmall hide">🗑</button></div>
+      <div class="rstatus" id="rStatus"></div>
+    </div>
     <div class="text" id="rText"></div>
     <div class="end hide" id="rEnd"></div>
   </section>
@@ -234,73 +239,97 @@ const UI={
   nomv:"No English voice found on this device.",auto:"Auto",sleep:"Timer finished. Goodnight 🌙"}
 };
 const $=id=>document.getElementById(id);
-const S={lang:"ml",story:null,line:0,playing:false,token:0,voices:[],pick:{ml:null,en:null},tm:null};
+const S={lang:"ml",story:null,line:0,playing:false,token:0,voices:[],pick:{ml:null,en:null},tm:null,rec:null,cum:[],recmode:false};
 const synth=window.speechSynthesis;
-S.rec={};S.recmode=false;
 const player=new Audio();
 const UI2={
- ml:{rec:"റെക്കോർഡ് മോഡ്",hint:"ഓരോ വരിയുടെയും 🎙 അമർത്തി വായിക്കുക, വീണ്ടും അമർത്തി നിർത്തുക. ▶ കേട്ടുനോക്കാം, 🗑 കളയാം. റെക്കോർഡ് ചെയ്യാത്ത വരികൾ ഫോൺ ശബ്ദത്തിൽ വായിക്കും.",mic:"മൈക്ക് ലഭ്യമല്ല. ആപ്പ് സ്വന്തം https ലിങ്കിൽ തുറന്ന് മൈക്ക് അനുവദിക്കുക.",sec:"റെക്കോർഡ് ചെയ്തത്"},
- en:{rec:"Record mode",hint:"Tap 🎙 on a line to record it, tap again to stop. ▶ previews, 🗑 deletes. Lines without a recording are read by the phone voice.",mic:"Microphone not available. Open the app on its own https link and allow the mic.",sec:"Recorded"}
+ ml:{rec:"ഈ കഥ റെക്കോർഡ് ചെയ്യുക",hint:"താഴെയുള്ള കഥ ഒറ്റയടിക്ക്, കഥ പറഞ്ഞു കൊടുക്കുന്ന പോലെ പതുക്കെ വായിക്കുക. തെറ്റിയാൽ നിർത്തി വീണ്ടും തുടങ്ങാം.",start:"🎙 റെക്കോർഡ് തുടങ്ങുക",again:"🎙 വീണ്ടും റെക്കോർഡ് ചെയ്യുക",stop:"⏹ നിർത്തുക",none:"ഇതുവരെ റെക്കോർഡ് ചെയ്തിട്ടില്ല. ഫോൺ ശബ്ദത്തിൽ വായിക്കും.",done:"✅ റെക്കോർഡ് ചെയ്തു",mic:"മൈക്ക് ലഭ്യമല്ല. ആപ്പ് സ്വന്തം https ലിങ്കിൽ തുറന്ന് മൈക്ക് അനുവദിക്കുക."},
+ en:{rec:"Record this story",hint:"Read the story below in one go, slowly, like telling it to a child. If you slip, stop and start again.",start:"🎙 Start recording",again:"🎙 Record again",stop:"⏹ Stop",none:"Not recorded yet. The phone voice will read it.",done:"✅ Recorded",mic:"Microphone not available. Open the app on its own https link and allow the mic."}
 };
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4500)}
-const key=i=>S.story+"-"+S.lang+"-"+i;
+const fmt=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+const key=()=>S.story+"-"+S.lang;
+
+// storage (IndexedDB, this phone only)
 let db=null;
-const dbReady=new Promise(res=>{try{const r=indexedDB.open("bedtime-voice",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
-const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
-const dbPut=(k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("rec","readwrite");t.objectStore("rec").put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
-const dbDel=k=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("rec","readwrite");t.objectStore("rec").delete(k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
-async function loadRecs(){
-  const st=S.story,lg=S.lang;S.rec={};await dbReady;
-  const n=STORIES[st][lg].length;
-  for(let i=0;i<n;i++){const k=st+"-"+lg+"-"+i;const b=await dbGet(k);if(b)S.rec[k]=b}
-  if(st===S.story&&lg===S.lang)refreshRows();
+const dbReady=new Promise(res=>{try{const r=indexedDB.open("bedtime-voice",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("rec"))d.createObjectStore("rec");if(!d.objectStoreNames.contains("story"))d.createObjectStore("story")};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction("story").objectStore("story").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+const dbPut=(k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("story","readwrite");t.objectStore("story").put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
+const dbDel=k=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("story","readwrite");t.objectStore("story").delete(k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
+async function loadRec(){const k=key();await dbReady;const v=await dbGet(k);if(k===key()){S.rec=v;refreshRec()}}
+
+// recording of the whole story in one take
+let mr=null,stream=null,t0=0,tick=null;
+function refreshRec(){
+  const live=mr&&mr.state==="recording",u=UI2[S.lang];
+  $("rStart").textContent=live?u.stop:(S.rec?u.again:u.start);
+  $("rStart").classList.toggle("live",!!live);
+  $("rDel").classList.toggle("hide",!S.rec||live);
+  $("rStatus").textContent=S.rec?(u.done+" ("+fmt(S.rec.dur)+")"):u.none;
+  if(!live)$("rTime").textContent=S.rec?fmt(S.rec.dur):"0:00";
+  const own=!!S.rec;
+  $("voice").parentElement.style.display=own?"none":"";
+  $("speed").parentElement.style.display=own?"none":"";
 }
-let mr=null,stream=null,recIdx=-1;
-function refreshRows(){
-  const n=STORIES[S.story][S.lang].length;let c=0;
-  document.querySelectorAll("#rText .row").forEach((row,i)=>{
-    const has=!!S.rec[key(i)];if(has)c++;
-    row.querySelector("p").classList.toggle("has",has);
-    row.querySelector(".pbtn").style.display=has?"":"none";
-    row.querySelector(".dbtn").style.display=has?"":"none";
-    const rb=row.querySelector(".rbtn");const live=mr&&mr.state==="recording"&&recIdx===i;
-    rb.classList.toggle("live",!!live);rb.textContent=live?"⏹":"🎙";
-  });
-  $("recCount").textContent=UI2[S.lang].sec+": "+c+"/"+n;
-}
-async function toggleRec(i){
+async function toggleRec(){
   if(mr&&mr.state==="recording"){mr.stop();return}
   pause();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast(UI2[S.lang].mic);return}
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(UI2[S.lang].mic);return}
-  const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
-  const chunks=[],k=key(i);
-  const rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);mr=rec;recIdx=i;
+  const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  const chunks=[],k=key();
+  const rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);mr=rec;
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=async()=>{
-    stream.getTracks().forEach(t=>t.stop());
-    if(chunks.length){const b=new Blob(chunks,{type:rec.mimeType||mt||"audio/webm"});S.rec[k]=b;await dbPut(k,b)}
-    mr=null;refreshRows();
+    clearInterval(tick);stream.getTracks().forEach(t=>t.stop());
+    const dur=(Date.now()-t0)/1000;
+    if(chunks.length&&dur>1){
+      const v={blob:new Blob(chunks,{type:rec.mimeType||mt||"audio/webm"}),dur};
+      await dbPut(k,v);
+      if(k===key()){S.rec=v;player.removeAttribute("data-k")}
+    }
+    mr=null;refreshRec();
   };
-  rec.start();refreshRows();
+  t0=Date.now();rec.start(1000);
+  tick=setInterval(()=>{$("rTime").textContent=fmt((Date.now()-t0)/1000)},250);
+  refreshRec();
 }
-function playBlob(blob,my,i){
-  const url=URL.createObjectURL(blob);
-  player.src=url;player.playbackRate=1;
-  const next=()=>{URL.revokeObjectURL(url);if(my===S.token&&S.playing)setTimeout(()=>{if(my===S.token&&S.playing)say(i+1)},900)};
-  player.onended=next;player.onerror=next;
-  player.play().catch(()=>{if(my===S.token){S.playing=false;setPlayIcon();mark()}});
+async function delRec(){await dbDel(key());S.rec=null;player.removeAttribute("data-k");player.pause();S.playing=false;setPlayIcon();mark();refreshRec()}
+
+// playback of the recorded story
+let curUrl=null,fixing=false;
+function loadPlayer(){
+  if(player.dataset.k===key())return;
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(S.rec.blob);player.src=curUrl;player.dataset.k=key();
+  player.addEventListener("loadedmetadata",()=>{
+    if(!isFinite(player.duration)){
+      fixing=true;
+      const h=()=>{player.removeEventListener("timeupdate",h);player.currentTime=0;fixing=false};
+      player.addEventListener("timeupdate",h);player.currentTime=1e101;
+    }
+  },{once:true});
 }
-function previewRec(i){
-  const b=S.rec[key(i)];if(!b)return;pause();
-  const url=URL.createObjectURL(b);player.src=url;player.onended=()=>URL.revokeObjectURL(url);player.onerror=null;player.play().catch(()=>{});
+function total(){return isFinite(player.duration)&&player.duration>0?player.duration:(S.rec?S.rec.dur:0)}
+player.ontimeupdate=()=>{
+  if(fixing||!S.rec||!S.playing)return;
+  const d=total();if(!d)return;
+  const f=player.currentTime/d*S.cum[S.cum.length-1];
+  let i=S.cum.findIndex(c=>c>f);if(i<0)i=S.cum.length-1;
+  if(i!==S.line){S.line=i;mark()}
+};
+player.onended=()=>{if(fixing)return;S.playing=false;S.line=0;setPlayIcon();mark();$("rEnd").classList.remove("hide");try{player.currentTime=0}catch(e){}};
+function playRec(from){
+  loadPlayer();player.playbackRate=1;
+  if(typeof from==="number"){try{player.currentTime=from}catch(e){}}
+  S.playing=true;setPlayIcon();
+  player.play().catch(()=>{S.playing=false;setPlayIcon();mark()});
 }
-async function delRec(i){const k=key(i);delete S.rec[k];await dbDel(k);refreshRows()}
+function startOfLine(i){const d=total();const tot=S.cum[S.cum.length-1];return i===0?0:d*S.cum[i-1]/tot}
 
 // stars
 (function(){const f=document.createDocumentFragment();for(let i=0;i<40;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*4)+"s";s.style.transform="scale("+(0.6+Math.random())+")";f.appendChild(s)}$("stars").appendChild(f)})();
 
-function code(){return S.lang==="ml"?"ml":"en"}
 function setLang(l){
   S.lang=l;const u=UI[l];
   $("bML").classList.toggle("on",l==="ml");$("bEN").classList.toggle("on",l==="en");
@@ -319,43 +348,39 @@ function renderList(){
 }
 function renderNote(){
   const n=$("hNote");const v=voicesFor(S.lang);
-  let h=UI[S.lang].note;
-  n.className="note";
+  let h=UI[S.lang].note;n.className="note";
   if(!synth){h="ഈ ബ്രൗസർ ശബ്ദ വായന പിന്തുണയ്ക്കുന്നില്ല / Speech not supported in this browser.";n.className="note warn"}
   else if(S.lang==="ml"&&!v.length){h+="<br><br>"+UI.ml.nomv;n.className="note warn"}
   n.innerHTML=h;
 }
 function voicesFor(l){return S.voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l))}
-function loadVoices(){
-  if(!synth)return;S.voices=synth.getVoices();fillVoices();renderNote();
-}
+function loadVoices(){if(!synth)return;S.voices=synth.getVoices();fillVoices();renderNote()}
 function fillVoices(){
   const sel=$("voice");sel.innerHTML="";const vs=voicesFor(S.lang);
   const a=document.createElement("option");a.value="";a.textContent=UI[S.lang].auto;sel.appendChild(a);
   vs.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name;sel.appendChild(o)});
   if(S.pick[S.lang])sel.value=S.pick[S.lang];
 }
-function getVoice(){
-  const vs=voicesFor(S.lang);const n=$("voice").value;
-  return vs.find(v=>v.name===n)||vs[0]||null;
-}
+function getVoice(){const vs=voicesFor(S.lang);const n=$("voice").value;return vs.find(v=>v.name===n)||vs[0]||null}
+
 function openStory(i){
-  stop();S.story=i;S.line=0;
-  const s=STORIES[i];
+  stop();S.story=i;S.line=0;S.rec=null;
+  const s=STORIES[i],lines=s[S.lang];
   $("rEm").textContent=s.em;$("rTitle").textContent=s.t[S.lang];
   const T=$("rText");T.innerHTML="";
-  s[S.lang].forEach((txt,k)=>{
-    const row=document.createElement("div");row.className="row";
+  let acc=0;S.cum=lines.map(t=>acc+=t.length+12);
+  lines.forEach((txt,k)=>{
     const p=document.createElement("p");p.textContent=txt;
-    p.onclick=()=>{S.line=k;if(S.recmode){pause();document.querySelectorAll("#rText p").forEach((q,j)=>q.classList.toggle("cur",j===k));return}start()};
-    const rc=document.createElement("div");rc.className="rc";
-    const rb=document.createElement("button");rb.className="rbtn";rb.textContent="🎙";rb.onclick=()=>toggleRec(k);
-    const pb=document.createElement("button");pb.className="pbtn";pb.textContent="▶";pb.onclick=()=>previewRec(k);
-    const db_=document.createElement("button");db_.className="dbtn";db_.textContent="🗑";db_.onclick=()=>delRec(k);
-    rc.append(rb,pb,db_);row.append(p,rc);T.appendChild(row);
+    p.onclick=()=>{
+      S.line=k;
+      if(S.recmode)return;
+      if(S.rec)playRec(startOfLine(k));else start();
+    };
+    T.appendChild(p);
   });
-  S.recmode=false;T.classList.remove("recmode");$("recMode").classList.remove("on");$("recHint").style.display="none";$("recModeT").textContent=UI2[S.lang].rec;
-  loadRecs();
+  S.recmode=false;$("recPanel").classList.add("hide");$("recMode").classList.remove("on");
+  $("recModeT").textContent=UI2[S.lang].rec;$("recHint").textContent=UI2[S.lang].hint;
+  refreshRec();loadRec();
   $("rEnd").classList.add("hide");$("rEnd").textContent=UI[S.lang].end;
   $("home").classList.add("hide");$("reader").classList.remove("hide");$("bar").classList.remove("hide");
   window.scrollTo(0,0);setPlayIcon();
@@ -365,13 +390,13 @@ function mark(){
   const c=document.querySelector("#rText p.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"});
 }
 function setPlayIcon(){$("play").textContent=S.playing?"⏸":"▶"}
+
+// phone voice fallback (when the story is not recorded)
 function say(i){
   const lines=STORIES[S.story][S.lang];
   if(i>=lines.length){S.playing=false;S.line=0;setPlayIcon();mark();$("rEnd").classList.remove("hide");return}
   S.line=i;mark();
   const my=S.token;
-  const blob=S.rec[key(i)];
-  if(blob){playBlob(blob,my,i);return}
   if(!synth){S.playing=false;setPlayIcon();mark();return}
   const u=new SpeechSynthesisUtterance(lines[i]);
   u.lang=S.lang==="ml"?"ml-IN":"en-US";
@@ -383,12 +408,15 @@ function say(i){
 }
 function start(){
   if(S.story===null)return;
-  if(synth)synth.cancel();player.pause();S.token++;S.playing=true;setPlayIcon();$("rEnd").classList.add("hide");
+  $("rEnd").classList.add("hide");
+  if(S.rec){S.token++;if(synth)synth.cancel();playRec();mark();return}
+  if(synth)synth.cancel();S.token++;S.playing=true;setPlayIcon();
   setTimeout(()=>say(S.line),80);
 }
 function pause(){S.token++;S.playing=false;if(synth)synth.cancel();player.pause();setPlayIcon();mark()}
-function stop(){S.token++;if(synth)synth.cancel();player.pause();if(mr&&mr.state==="recording")mr.stop();S.playing=false;clearTimeout(S.tm);$("timer").value="0";setPlayIcon()}
+function stop(){S.token++;if(synth)synth.cancel();player.pause();player.removeAttribute("data-k");if(mr&&mr.state==="recording")mr.stop();S.playing=false;clearTimeout(S.tm);$("timer").value="0";setPlayIcon()}
 function go(d){
+  if(S.rec){loadPlayer();try{player.currentTime=Math.max(0,player.currentTime+d*10)}catch(e){}return}
   const n=STORIES[S.story][S.lang].length;S.line=Math.max(0,Math.min(n-1,S.line+d));
   if(S.playing)start();else{document.querySelectorAll("#rText p").forEach((p,k)=>p.classList.toggle("cur",k===S.line));const c=document.querySelector("#rText p.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})}
 }
@@ -397,10 +425,10 @@ $("bML").onclick=()=>setLang("ml");
 $("bEN").onclick=()=>setLang("en");
 $("recMode").onclick=()=>{
   S.recmode=!S.recmode;pause();
-  $("rText").classList.toggle("recmode",S.recmode);$("recMode").classList.toggle("on",S.recmode);
-  $("recHint").style.display=S.recmode?"block":"none";$("recHint").textContent=UI2[S.lang].hint;
-  refreshRows();
+  $("recPanel").classList.toggle("hide",!S.recmode);$("recMode").classList.toggle("on",S.recmode);
 };
+$("rStart").onclick=toggleRec;
+$("rDel").onclick=delRec;
 $("play").onclick=()=>S.playing?pause():start();
 $("prev").onclick=()=>go(-1);
 $("next").onclick=()=>go(1);
