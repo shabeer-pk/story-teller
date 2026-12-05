@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ഉറക്കക്കഥകൾ · Bedtime Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600&display=swap&subset=malayalam" rel="stylesheet">
+<style>
+:root{--bg1:#0b1030;--bg2:#1b1b4b;--card:#ffffff14;--card2:#ffffff22;--ink:#f4f1ff;--mute:#b9b4e0;--gold:#ffd87a;--acc:#8f7bff;--hi:#ffd87a33}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans Malayalam","Manjari","Kartika","Nirmala UI",system-ui,sans-serif;text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:"liga","clig","calt";background:radial-gradient(circle at 80% 0%,#3a2f8a55,transparent 50%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.moon{position:fixed;top:14px;right:16px;font-size:34px;pointer-events:none;filter:drop-shadow(0 0 12px #ffd87a88)}
+.wrap{position:relative;max-width:640px;margin:0 auto;padding:18px 16px 120px}
+h1{font-size:26px;margin:6px 0 2px;color:var(--gold)}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.seg{display:flex;gap:8px;margin-bottom:16px}
+.seg button{flex:1;padding:12px;border-radius:14px;border:1px solid #ffffff33;background:var(--card);font-size:17px}
+.seg button.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.list{display:grid;gap:12px}
+.story{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:18px;border:1px solid #ffffff22;background:var(--card)}
+.story:active{background:var(--card2)}
+.story .em{font-size:38px;width:56px;height:56px;display:grid;place-items:center;background:#ffffff14;border-radius:16px;flex:none}
+.story b{display:block;font-size:18px;line-height:1.3}
+.story small{color:var(--mute);font-size:13px}
+.note{margin-top:18px;padding:12px 14px;border-radius:14px;background:#ffffff10;color:var(--mute);font-size:14px;line-height:1.6}
+.warn{background:#ff9d5c22;color:#ffd2b0}
+</style>
+<style>
+.hide{display:none!important}
+.back{background:none;border:0;color:var(--mute);font-size:16px;padding:6px 0;margin-bottom:6px}
+.big{text-align:center;font-size:64px;margin:6px 0}
+.title{text-align:center;font-size:24px;margin:0 0 14px;color:var(--gold);line-height:1.35}
+.text{display:grid;gap:6px}
+.text p{margin:0;padding:10px 12px;border-radius:12px;font-size:20px;line-height:1.75;color:#dcd8f5;transition:background .3s,color .3s;cursor:pointer}
+.text p.cur{background:var(--hi);color:#fff}
+.end{text-align:center;font-size:22px;color:var(--gold);margin:22px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0b1030ee;backdrop-filter:blur(8px);border-top:1px solid #ffffff22;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:640px;margin:0 auto}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center}
+.ctl button{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff33;background:var(--card);font-size:20px}
+.ctl .play{width:68px;height:68px;background:var(--acc);border-color:var(--acc);font-size:28px}
+.opts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.opts label{flex:1;min-width:120px;font-size:12px;color:var(--mute);display:grid;gap:3px}
+.opts select,.opts input{width:100%;padding:8px;border-radius:10px;border:1px solid #ffffff33;background:#1b1b4b;color:var(--ink);font-size:14px}
+</style>
+
+<style>
+.recbar{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+.recbar button{padding:9px 14px;border-radius:999px;border:1px solid #ffffff44;background:var(--card);font-size:15px}
+.recbar button.on{background:#e5484d;border-color:#e5484d}
+.rhint{display:none;text-align:center;color:var(--mute);font-size:14px;line-height:1.6;margin:0 0 12px}
+.row{display:block}
+.rc{display:none;gap:8px;justify-content:flex-end;margin:2px 4px 8px}
+#rText.recmode .rc{display:flex}
+#rText.recmode+.x{}
+.rc button{min-width:46px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:var(--card);font-size:17px}
+.rc .rbtn.live{background:#e5484d;border-color:#e5484d;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.text p.has::after{content:" 🎙";font-size:14px;opacity:.7}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);max-width:90%;background:#000c;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.6;display:none;z-index:9}
+</style>
+<div id="toast"></div>
+<div class="stars" id="stars"></div>
+<div class="moon">🌙</div>
+
+<div class="wrap">
+  <section id="home">
+    <h1 id="hTitle">ഉറക്കക്കഥകൾ</h1>
+    <p class="sub" id="hSub">ഒരു കഥ തിരഞ്ഞെടുക്കൂ, ഞാൻ വായിച്ചു തരാം</p>
+    <div class="seg">
+      <button id="bML" class="on">മലയാളം</button>
+      <button id="bEN">English</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="note" id="hNote"></div>
+  </section>
+
+  <section id="reader" class="hide">
+    <button class="back" id="back">← <span id="backT">കഥകൾ</span></button>
+    <div class="big" id="rEm"></div>
+    <h2 class="title" id="rTitle"></h2>
+    <div class="recbar"><button id="recMode">🎙 <span id="recModeT"></span></button><span id="recCount"></span></div>
+    <div class="rhint" id="recHint"></div>
+    <div class="text" id="rText"></div>
+    <div class="end hide" id="rEnd"></div>
+  </section>
+</div>
+
+<div class="bar hide" id="bar">
+  <div class="in">
+    <div class="ctl">
+      <button id="prev" aria-label="previous">⏮</button>
+      <button id="play" class="play" aria-label="play">▶</button>
+      <button id="next" aria-label="next">⏭</button>
+    </div>
+    <div class="opts">
+      <label><span id="lVoice">ശബ്ദം</span><select id="voice"></select></label>
+      <label><span id="lSpeed">വേഗത</span><select id="speed">
+        <option value="0.6">0.6×</option><option value="0.75" selected>0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option></select></label>
+      <label><span id="lTimer">സ്ലീപ് ടൈമർ</span><select id="timer">
+        <option value="0">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORIES=[
+{em:"⭐",
+ t:{ml:"ഉറങ്ങാത്ത കുഞ്ഞു നക്ഷത്രം",en:"The Little Star Who Couldn't Sleep"},
+ ml:[
+ "ആകാശത്തിൻ്റെ അടുത്ത് മിന്നു എന്നൊരു കുഞ്ഞു നക്ഷത്രം താമസിച്ചിരുന്നു.",
+ "മിന്നുവിന് ഒരു ചങ്ങാതി ഉണ്ടായിരുന്നു. ചന്ദ്രൻ അമ്മാവൻ.",
+ "ഒരു രാത്രി എല്ലാവരും ഉറങ്ങി. പക്ഷേ മിന്നുവിന് മാത്രം ഉറക്കം വന്നില്ല.",
+ "മിന്നു പതുക്കെ ചോദിച്ചു: ചന്ദ്രൻ അമ്മാവാ, എനിക്ക് ഉറക്കം വരുന്നില്ലല്ലോ.",
+ "ചന്ദ്രൻ അമ്മാവൻ ചിരിച്ചു. എങ്കിൽ താഴേക്ക് നോക്കൂ മിന്നൂ.",
+ "താഴെ കുഞ്ഞു വീടുകളിൽ, കുഞ്ഞുങ്ങൾ അമ്മയുടെ അടുത്ത് ഉറങ്ങുകയായിരുന്നു.",
+ "നീ തിളങ്ങുന്നത് കണ്ടിട്ടാണ് അവർ പേടിക്കാതെ ഉറങ്ങുന്നത്, ചന്ദ്രൻ അമ്മാവൻ പറഞ്ഞു.",
+ "മിന്നുവിന് സന്തോഷമായി. അവൾ പതുക്കെ പതുക്കെ വെളിച്ചം കുറച്ചു.",
+ "കാറ്റ് ഒരു താരാട്ട് പാടി. മിന്നു കണ്ണടച്ചു. മിന്നു ഉറങ്ങി.",
+ "മോനും മോളും കണ്ണടച്ചോളൂ. ശുഭരാത്രി."],
+ en:[
+ "Once upon a time, near the sky, there lived a little star named Minnu.",
+ "Minnu had a friend. Uncle Moon.",
+ "One night, everyone fell asleep. But Minnu could not sleep.",
+ "Minnu asked softly: Uncle Moon, I can't sleep.",
+ "Uncle Moon smiled. Then look down, Minnu.",
+ "Down below, in tiny houses, children were sleeping beside their mothers.",
+ "They sleep without fear because they see you shining, said Uncle Moon.",
+ "Minnu felt happy. Slowly, slowly, she made her light softer.",
+ "The wind sang a lullaby. Minnu closed her eyes. Minnu slept.",
+ "You can close your eyes too. Goodnight."]},
+{em:"🐘",
+ t:{ml:"കുഞ്ഞാനയും ചന്ദ്രനും",en:"The Little Elephant and the Moon"},
+ ml:[
+ "കാട്ടിൽ ഒരു വലിയ ആൽമരം ഉണ്ടായിരുന്നു. അതിൻ്റെ ചുവട്ടിൽ കുട്ടൻ എന്നൊരു കുഞ്ഞാന താമസിച്ചിരുന്നു.",
+ "കുട്ടന് ഒരു ചങ്ങാതി ഉണ്ടായിരുന്നു. ഒരു മൂങ്ങ, മൂങ്ങാച്ചൻ.",
+ "ഒരു രാത്രി കുട്ടൻ പുഴക്കരയിൽ പോയി. വെള്ളത്തിലേക്ക് നോക്കിയപ്പോൾ, ഹായ്, ചന്ദ്രൻ!",
+ "അയ്യോ, ചന്ദ്രൻ വെള്ളത്തിൽ വീണല്ലോ! കുട്ടൻ പേടിച്ചു.",
+ "അവൻ തുമ്പിക്കൈ നീട്ടി ചന്ദ്രനെ എടുക്കാൻ നോക്കി. വെള്ളം ഇളകി. ചന്ദ്രൻ ചിരിച്ചു.",
+ "മൂങ്ങാച്ചൻ മരത്തിൽ നിന്ന് പറഞ്ഞു: കുട്ടാ, അത് ചന്ദ്രൻ്റെ നിഴലാണ്. ചന്ദ്രൻ ആകാശത്ത് തന്നെയുണ്ട്.",
+ "കുട്ടൻ മുകളിലേക്ക് നോക്കി. വലിയ വെളുത്ത ചന്ദ്രൻ ആകാശത്ത് ഇരിക്കുന്നു.",
+ "കുട്ടൻ ചിരിച്ചു. ശുഭരാത്രി ചന്ദ്രാ, അവൻ പറഞ്ഞു.",
+ "പിന്നെ അമ്മയുടെ അടുത്ത് ചേർന്ന് കിടന്ന് കുട്ടൻ ഉറങ്ങി."],
+ en:[
+ "In the forest there was a big banyan tree. A little elephant named Kuttan lived under it.",
+ "Kuttan had a friend, an owl called Grandpa Owl.",
+ "One night Kuttan went to the river. He looked into the water and, oh, the Moon!",
+ "Oh no, the Moon has fallen into the water! Kuttan was scared.",
+ "He stretched out his trunk to pick up the Moon. The water rippled. The Moon giggled.",
+ "Grandpa Owl said from the tree: Kuttan, that is only the Moon's reflection. The Moon is still in the sky.",
+ "Kuttan looked up. The big white Moon was sitting in the sky.",
+ "Kuttan laughed. Goodnight, Moon, he said.",
+ "Then he snuggled up to his mother, and Kuttan slept."]},
+{em:"✨",
+ t:{ml:"ഉറക്കം തൂങ്ങിയ മിന്നാമിനുങ്ങ്",en:"The Sleepy Firefly"},
+ ml:[
+ "ഒരു കുഞ്ഞു തോട്ടത്തിൽ മിനുക്കു എന്നൊരു മിന്നാമിനുങ്ങ് ഉണ്ടായിരുന്നു.",
+ "മിനുക്കുവിന് ഒരു ചങ്ങാതി ഉണ്ടായിരുന്നു. ഒരു കുഞ്ഞു തവള.",
+ "എല്ലാ രാത്രിയും മിനുക്കു വെളിച്ചം കാണിച്ച് കൂട്ടുകാർക്ക് വഴി കാട്ടും.",
+ "പക്ഷേ ഇന്ന് മിനുക്കുവിന് വല്ലാത്ത ക്ഷീണം. അവൻ ഒരു താമരയിലയിൽ ഇരുന്നു.",
+ "തവള പതുക്കെ പാടി: കൊക്രോ, കൊക്രോ.",
+ "ചീവീടുകളും കൂടെ പാടി. വളരെ പതുക്കെ.",
+ "മിനുക്കുവിൻ്റെ വെളിച്ചം കുറഞ്ഞു കുറഞ്ഞു വന്നു.",
+ "താമരപ്പൂവ് ഇതളുകൾ കൊണ്ട് അവനെ പുതപ്പിച്ചു.",
+ "ഒരു കുഞ്ഞു പൊൻവെളിച്ചം മാത്രം. മിനുക്കു ഉറങ്ങി."],
+ en:[
+ "In a tiny garden lived a firefly named Minukku.",
+ "Minukku had a friend, a little frog.",
+ "Every night Minukku showed his light to guide his friends.",
+ "But tonight he felt very tired. He sat on a lotus leaf.",
+ "The frog sang softly: croak, croak.",
+ "The crickets sang along, very gently.",
+ "Minukku's light grew dimmer and dimmer.",
+ "The lotus folded its petals around him like a blanket.",
+ "Only a tiny golden glow was left. Minukku slept."]},
+{em:"⛵",
+ t:{ml:"കുഞ്ഞു വള്ളം",en:"The Little Boat"},
+ ml:[
+ "കായലിൻ്റെ തീരത്ത് ഒരു കുഞ്ഞു വള്ളം ഉണ്ടായിരുന്നു.",
+ "വള്ളത്തിന് ഒരു ചങ്ങാതി ഉണ്ടായിരുന്നു. മീൻ പിടിക്കുന്ന അപ്പൂപ്പൻ.",
+ "പകൽ മുഴുവൻ വള്ളം അപ്പൂപ്പനെ സഹായിച്ചു.",
+ "രാത്രി ആയപ്പോൾ അപ്പൂപ്പൻ വീട്ടിലേക്ക് പോയി. വള്ളം ഒറ്റയ്ക്കായി.",
+ "തെങ്ങോലകൾ കാറ്റിൽ പതുക്കെ ആടി.",
+ "വെള്ളത്തിലെ ഓളങ്ങൾ വള്ളത്തെ തൊട്ടിൽ പോലെ ആട്ടി.",
+ "ദൂരെ ഒരു നക്ഷത്രം കണ്ണിറുക്കി. ശുഭരാത്രി, എന്ന് പറഞ്ഞു.",
+ "വള്ളം പതുക്കെ ആടി ആടി ഉറങ്ങിപ്പോയി."],
+ en:[
+ "On the shore of the backwaters there was a little boat.",
+ "The boat had a friend: Grandpa, who caught fish.",
+ "All day long the boat helped Grandpa.",
+ "At night, Grandpa went home. The boat was alone.",
+ "The coconut leaves swayed gently in the wind.",
+ "The ripples rocked the boat like a cradle.",
+ "Far away, a star winked. Goodnight, it said.",
+ "The boat rocked slowly, slowly, and fell asleep."]},
+{em:"🐰",
+ t:{ml:"മുയലും മഴയും",en:"The Bunny and the Rain"},
+ ml:[
+ "ഒരിടത്ത് കുഞ്ഞൻ എന്നൊരു കുഞ്ഞു മുയൽ ഉണ്ടായിരുന്നു.",
+ "അമ്മ മുയൽ എപ്പോഴും കുഞ്ഞൻ്റെ കൂടെ ഉണ്ടായിരുന്നു.",
+ "ഒരു രാത്രി കുഞ്ഞൻ മാളത്തിൽ ഇരിക്കുകയായിരുന്നു. പെട്ടെന്ന് മഴ പെയ്തു. ടിപ്പ്, ടിപ്പ്, ടിപ്പ്.",
+ "കുഞ്ഞൻ പേടിച്ചു. അമ്മേ, ഇതെന്താ ശബ്ദം?",
+ "അമ്മ അവനെ ചേർത്ത് പിടിച്ചു. ഇത് മഴയുടെ താരാട്ടാണ് മോനേ.",
+ "മഴ ഭൂമിയെ കുളിപ്പിക്കുകയാണ്. നാളെ പൂക്കൾ വിടരും.",
+ "കുഞ്ഞൻ ശ്രദ്ധിച്ചു കേട്ടു. ടിപ്പ്, ടിപ്പ്, ടിപ്പ്.",
+ "കേട്ട് കേട്ട് അവൻ്റെ കണ്ണുകൾ അടഞ്ഞു. കുഞ്ഞൻ ഉറങ്ങി."],
+ en:[
+ "Once there was a little bunny named Kunjan.",
+ "Mother Bunny was always with him.",
+ "One night Kunjan was in his burrow. Suddenly it began to rain. Tip, tip, tip.",
+ "Kunjan was scared. Mother, what is that sound?",
+ "Mother held him close. That is the rain's lullaby, my dear.",
+ "The rain is giving the earth a bath. Tomorrow the flowers will bloom.",
+ "Kunjan listened. Tip, tip, tip.",
+ "Listening and listening, his eyes closed. Kunjan slept."]}
+];
+const UI={
+ ml:{title:"ഉറക്കക്കഥകൾ",sub:"ഒരു കഥ തിരഞ്ഞെടുക്കൂ, ഞാൻ വായിച്ചു തരാം",back:"കഥകൾ",voice:"ശബ്ദം",speed:"വേഗത",timer:"സ്ലീപ് ടൈമർ",end:"ശുഭരാത്രി, കുഞ്ഞേ 🌙",lines:"വരികൾ",
+  note:"ശബ്ദം നിങ്ങളുടെ ഫോണിലെ/ബ്രൗസറിലെ text-to-speech ആണ്. വായിക്കുന്ന വരിയിൽ തൊട്ടാൽ അവിടെ നിന്ന് തുടങ്ങും.",
+  nomv:"ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദം കണ്ടില്ല. ഫോണിൽ Settings → Text-to-speech → Google ൽ മലയാളം ഡൗൺലോഡ് ചെയ്യുക.",auto:"ഓട്ടോ",sleep:"ടൈമർ കഴിഞ്ഞു, ശുഭരാത്രി 🌙"},
+ en:{title:"Bedtime Stories",sub:"Pick a story and I will read it to you",back:"Stories",voice:"Voice",speed:"Speed",timer:"Sleep timer",end:"Goodnight, little one 🌙",lines:"lines",
+  note:"The voice is your device's built-in text-to-speech. Tap any line to start reading from there.",
+  nomv:"No English voice found on this device.",auto:"Auto",sleep:"Timer finished. Goodnight 🌙"}
+};
+const $=id=>document.getElementById(id);
+const S={lang:"ml",story:null,line:0,playing:false,token:0,voices:[],pick:{ml:null,en:null},tm:null};
+const synth=window.speechSynthesis;
+S.rec={};S.recmode=false;
+const player=new Audio();
+const UI2={
+ ml:{rec:"റെക്കോർഡ് മോഡ്",hint:"ഓരോ വരിയുടെയും 🎙 അമർത്തി വായിക്കുക, വീണ്ടും അമർത്തി നിർത്തുക. ▶ കേട്ടുനോക്കാം, 🗑 കളയാം. റെക്കോർഡ് ചെയ്യാത്ത വരികൾ ഫോൺ ശബ്ദത്തിൽ വായിക്കും.",mic:"മൈക്ക് ലഭ്യമല്ല. ആപ്പ് സ്വന്തം https ലിങ്കിൽ തുറന്ന് മൈക്ക് അനുവദിക്കുക.",sec:"റെക്കോർഡ് ചെയ്തത്"},
+ en:{rec:"Record mode",hint:"Tap 🎙 on a line to record it, tap again to stop. ▶ previews, 🗑 deletes. Lines without a recording are read by the phone voice.",mic:"Microphone not available. Open the app on its own https link and allow the mic.",sec:"Recorded"}
+};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4500)}
+const key=i=>S.story+"-"+S.lang+"-"+i;
+let db=null;
+const dbReady=new Promise(res=>{try{const r=indexedDB.open("bedtime-voice",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+const dbPut=(k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("rec","readwrite");t.objectStore("rec").put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
+const dbDel=k=>new Promise(res=>{if(!db)return res();try{const t=db.transaction("rec","readwrite");t.objectStore("rec").delete(k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
+async function loadRecs(){
+  const st=S.story,lg=S.lang;S.rec={};await dbReady;
+  const n=STORIES[st][lg].length;
+  for(let i=0;i<n;i++){const k=st+"-"+lg+"-"+i;const b=await dbGet(k);if(b)S.rec[k]=b}
+  if(st===S.story&&lg===S.lang)refreshRows();
+}
+let mr=null,stream=null,recIdx=-1;
+function refreshRows(){
+  const n=STORIES[S.story][S.lang].length;let c=0;
+  document.querySelectorAll("#rText .row").forEach((row,i)=>{
+    const has=!!S.rec[key(i)];if(has)c++;
+    row.querySelector("p").classList.toggle("has",has);
+    row.querySelector(".pbtn").style.display=has?"":"none";
+    row.querySelector(".dbtn").style.display=has?"":"none";
+    const rb=row.querySelector(".rbtn");const live=mr&&mr.state==="recording"&&recIdx===i;
+    rb.classList.toggle("live",!!live);rb.textContent=live?"⏹":"🎙";
+  });
+  $("recCount").textContent=UI2[S.lang].sec+": "+c+"/"+n;
+}
+async function toggleRec(i){
+  if(mr&&mr.state==="recording"){mr.stop();return}
+  pause();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast(UI2[S.lang].mic);return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(UI2[S.lang].mic);return}
+  const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  const chunks=[],k=key(i);
+  const rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);mr=rec;recIdx=i;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    if(chunks.length){const b=new Blob(chunks,{type:rec.mimeType||mt||"audio/webm"});S.rec[k]=b;await dbPut(k,b)}
+    mr=null;refreshRows();
+  };
+  rec.start();refreshRows();
+}
+function playBlob(blob,my,i){
+  const url=URL.createObjectURL(blob);
+  player.src=url;player.playbackRate=1;
+  const next=()=>{URL.revokeObjectURL(url);if(my===S.token&&S.playing)setTimeout(()=>{if(my===S.token&&S.playing)say(i+1)},900)};
+  player.onended=next;player.onerror=next;
+  player.play().catch(()=>{if(my===S.token){S.playing=false;setPlayIcon();mark()}});
+}
+function previewRec(i){
+  const b=S.rec[key(i)];if(!b)return;pause();
+  const url=URL.createObjectURL(b);player.src=url;player.onended=()=>URL.revokeObjectURL(url);player.onerror=null;player.play().catch(()=>{});
+}
+async function delRec(i){const k=key(i);delete S.rec[k];await dbDel(k);refreshRows()}
+
+// stars
+(function(){const f=document.createDocumentFragment();for(let i=0;i<40;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*4)+"s";s.style.transform="scale("+(0.6+Math.random())+")";f.appendChild(s)}$("stars").appendChild(f)})();
+
+function code(){return S.lang==="ml"?"ml":"en"}
+function setLang(l){
+  S.lang=l;const u=UI[l];
+  $("bML").classList.toggle("on",l==="ml");$("bEN").classList.toggle("on",l==="en");
+  $("hTitle").textContent=u.title;$("hSub").textContent=u.sub;$("backT").textContent=u.back;
+  $("lVoice").textContent=u.voice;$("lSpeed").textContent=u.speed;$("lTimer").textContent=u.timer;
+  document.documentElement.lang=l;
+  renderList();fillVoices();renderNote();
+}
+function renderList(){
+  const L=$("list");L.innerHTML="";
+  STORIES.forEach((s,i)=>{
+    const b=document.createElement("button");b.className="story";
+    b.innerHTML='<span class="em">'+s.em+'</span><span><b>'+s.t[S.lang]+'</b><small>'+s[S.lang].length+' '+UI[S.lang].lines+'</small></span>';
+    b.onclick=()=>openStory(i);L.appendChild(b);
+  });
+}
+function renderNote(){
+  const n=$("hNote");const v=voicesFor(S.lang);
+  let h=UI[S.lang].note;
+  n.className="note";
+  if(!synth){h="ഈ ബ്രൗസർ ശബ്ദ വായന പിന്തുണയ്ക്കുന്നില്ല / Speech not supported in this browser.";n.className="note warn"}
+  else if(S.lang==="ml"&&!v.length){h+="<br><br>"+UI.ml.nomv;n.className="note warn"}
+  n.innerHTML=h;
+}
+function voicesFor(l){return S.voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l))}
+function loadVoices(){
+  if(!synth)return;S.voices=synth.getVoices();fillVoices();renderNote();
+}
+function fillVoices(){
+  const sel=$("voice");sel.innerHTML="";const vs=voicesFor(S.lang);
+  const a=document.createElement("option");a.value="";a.textContent=UI[S.lang].auto;sel.appendChild(a);
+  vs.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name;sel.appendChild(o)});
+  if(S.pick[S.lang])sel.value=S.pick[S.lang];
+}
+function getVoice(){
+  const vs=voicesFor(S.lang);const n=$("voice").value;
+  return vs.find(v=>v.name===n)||vs[0]||null;
+}
+function openStory(i){
+  stop();S.story=i;S.line=0;
+  const s=STORIES[i];
+  $("rEm").textContent=s.em;$("rTitle").textContent=s.t[S.lang];
+  const T=$("rText");T.innerHTML="";
+  s[S.lang].forEach((txt,k)=>{
+    const row=document.createElement("div");row.className="row";
+    const p=document.createElement("p");p.textContent=txt;
+    p.onclick=()=>{S.line=k;if(S.recmode){pause();document.querySelectorAll("#rText p").forEach((q,j)=>q.classList.toggle("cur",j===k));return}start()};
+    const rc=document.createElement("div");rc.className="rc";
+    const rb=document.createElement("button");rb.className="rbtn";rb.textContent="🎙";rb.onclick=()=>toggleRec(k);
+    const pb=document.createElement("button");pb.className="pbtn";pb.textContent="▶";pb.onclick=()=>previewRec(k);
+    const db_=document.createElement("button");db_.className="dbtn";db_.textContent="🗑";db_.onclick=()=>delRec(k);
+    rc.append(rb,pb,db_);row.append(p,rc);T.appendChild(row);
+  });
+  S.recmode=false;T.classList.remove("recmode");$("recMode").classList.remove("on");$("recHint").style.display="none";$("recModeT").textContent=UI2[S.lang].rec;
+  loadRecs();
+  $("rEnd").classList.add("hide");$("rEnd").textContent=UI[S.lang].end;
+  $("home").classList.add("hide");$("reader").classList.remove("hide");$("bar").classList.remove("hide");
+  window.scrollTo(0,0);setPlayIcon();
+}
+function mark(){
+  document.querySelectorAll("#rText p").forEach((p,k)=>p.classList.toggle("cur",S.playing&&k===S.line));
+  const c=document.querySelector("#rText p.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function setPlayIcon(){$("play").textContent=S.playing?"⏸":"▶"}
+function say(i){
+  const lines=STORIES[S.story][S.lang];
+  if(i>=lines.length){S.playing=false;S.line=0;setPlayIcon();mark();$("rEnd").classList.remove("hide");return}
+  S.line=i;mark();
+  const my=S.token;
+  const blob=S.rec[key(i)];
+  if(blob){playBlob(blob,my,i);return}
+  if(!synth){S.playing=false;setPlayIcon();mark();return}
+  const u=new SpeechSynthesisUtterance(lines[i]);
+  u.lang=S.lang==="ml"?"ml-IN":"en-US";
+  const v=getVoice();if(v){u.voice=v;u.lang=v.lang}
+  u.rate=parseFloat($("speed").value);u.pitch=1;
+  u.onend=()=>{if(my===S.token&&S.playing)setTimeout(()=>{if(my===S.token&&S.playing)say(i+1)},900)};
+  u.onerror=e=>{if(my===S.token&&e.error!=="interrupted"&&e.error!=="canceled"){S.playing=false;setPlayIcon();mark()}};
+  synth.speak(u);
+}
+function start(){
+  if(S.story===null)return;
+  if(synth)synth.cancel();player.pause();S.token++;S.playing=true;setPlayIcon();$("rEnd").classList.add("hide");
+  setTimeout(()=>say(S.line),80);
+}
+function pause(){S.token++;S.playing=false;if(synth)synth.cancel();player.pause();setPlayIcon();mark()}
+function stop(){S.token++;if(synth)synth.cancel();player.pause();if(mr&&mr.state==="recording")mr.stop();S.playing=false;clearTimeout(S.tm);$("timer").value="0";setPlayIcon()}
+function go(d){
+  const n=STORIES[S.story][S.lang].length;S.line=Math.max(0,Math.min(n-1,S.line+d));
+  if(S.playing)start();else{document.querySelectorAll("#rText p").forEach((p,k)=>p.classList.toggle("cur",k===S.line));const c=document.querySelector("#rText p.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})}
+}
+
+$("bML").onclick=()=>setLang("ml");
+$("bEN").onclick=()=>setLang("en");
+$("recMode").onclick=()=>{
+  S.recmode=!S.recmode;pause();
+  $("rText").classList.toggle("recmode",S.recmode);$("recMode").classList.toggle("on",S.recmode);
+  $("recHint").style.display=S.recmode?"block":"none";$("recHint").textContent=UI2[S.lang].hint;
+  refreshRows();
+};
+$("play").onclick=()=>S.playing?pause():start();
+$("prev").onclick=()=>go(-1);
+$("next").onclick=()=>go(1);
+$("back").onclick=()=>{stop();$("reader").classList.add("hide");$("bar").classList.add("hide");$("home").classList.remove("hide")};
+$("voice").onchange=e=>{S.pick[S.lang]=e.target.value;if(S.playing)start()};
+$("speed").onchange=()=>{if(S.playing)start()};
+$("timer").onchange=e=>{
+  clearTimeout(S.tm);const m=parseInt(e.target.value,10);
+  if(m>0)S.tm=setTimeout(()=>{pause();$("rEnd").textContent=UI[S.lang].sleep;$("rEnd").classList.remove("hide");$("timer").value="0"},m*60000);
+};
+if(synth){loadVoices();if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
+setLang("ml");
+</script>
+</body>
+</html>
